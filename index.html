@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Healthcare Data Analytics Lab</title>
+<meta name="description" content="Healthcare Data Analytics lab experiments. Copy any experiment in one click.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='2' fill='%23234a9f'/><path d='M5 0v16' stroke='%23f08aa5' stroke-width='1.5'/></svg>">
+<style>
+  :root {
+    color-scheme: light;
+    --paper:#fbfcff; --ink:#17233f; --soft:#56658a; --rule:#cbd8ee; --margin:#e0708d;
+    --blue:#234a9f; --blue-hover:#1a3a80; --on-blue:#fff; --code:#f1f5fc; --hit:#e6eefb;
+    --ok:#1d7a4c; --on-ok:#fff;
+    --kw:#8a2a78; --str:#1d7046; --com:#5f6d8c; --num:#a04a12; --fn:#234a9f;
+    --sans:"Avenir Next","Segoe UI",system-ui,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+    --gutter:88px; --bar:64px;
+  }
+  [data-theme=dark] {
+    color-scheme: dark;
+    --paper:#121a2c; --ink:#e4eaf8; --soft:#9aa9cb; --rule:#2c3a59; --margin:#b9566f;
+    --blue:#9dbbff; --blue-hover:#bfd3ff; --on-blue:#111a30; --code:#18223a; --hit:#1d2945;
+    --ok:#7ad6a4; --on-ok:#0d2419;
+    --kw:#eba2dc; --str:#8fd8ae; --com:#8f9dbf; --num:#f2b184; --fn:#9dbbff;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 var(--sans); }
+  button, input { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  :focus-visible { outline:3px solid var(--margin); outline-offset:2px; }
+
+  /* The red margin line of a lab journal runs the full page; numbers sit left of it. */
+  .sheet { max-width:1040px; min-height:100vh; margin:0 auto; position:relative; padding-right:24px; }
+  .sheet::before { content:""; position:absolute; inset:0 auto 0 var(--gutter); border-left:2px solid var(--margin); z-index:6; pointer-events:none; }
+  header, .bar, .empty, footer { padding-left:calc(var(--gutter) + 24px); }
+  header { padding-top:44px; padding-bottom:12px; }
+  h1 { margin:0; font-size:clamp(28px,5vw,42px); line-height:1.12; font-weight:700; letter-spacing:-.02em; text-wrap:balance; }
+  header p { margin:8px 0 0; color:var(--soft); }
+
+  .bar { position:sticky; top:0; z-index:5; height:var(--bar); display:flex; align-items:center; gap:10px; background:var(--paper); border-bottom:1px solid var(--rule); }
+  .bar input { flex:1; min-width:0; height:42px; padding:0 12px; background:var(--code); border:1px solid var(--rule); border-radius:6px; }
+  .bar input::placeholder { color:var(--soft); opacity:1; }
+  .btn { height:42px; padding:0 16px; border:1px solid var(--rule); border-radius:6px; background:transparent; font-weight:600; white-space:nowrap; }
+  .btn:hover { background:var(--hit); }
+  .copy { background:var(--blue); border-color:var(--blue); color:var(--on-blue); min-width:104px; }
+  .copy:hover { background:var(--blue-hover); border-color:var(--blue-hover); }
+  .copy.done { background:var(--ok); border-color:var(--ok); color:var(--on-ok); }
+
+  .exp { border-bottom:1px solid var(--rule); }
+  .head { display:grid; grid-template-columns:var(--gutter) 1fr auto; align-items:center; background:var(--paper); }
+  .open .head { position:sticky; top:var(--bar); z-index:4; }
+  .no { text-align:right; padding-right:20px; font:600 24px/1 var(--mono); color:var(--blue); }
+  .title { min-width:0; padding:14px 16px 14px 24px; border:0; background:none; text-align:left; }
+  .title:hover b { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
+  .title b { display:block; font-size:18px; font-weight:600; line-height:1.35; }
+  .title small { display:block; margin-top:2px; font-size:14px; color:var(--soft); overflow-wrap:anywhere; }
+  .title mark { background:var(--hit); color:var(--ink); font-family:var(--mono); font-size:13px; padding:1px 5px; border-radius:3px; }
+  .body { margin:0 0 20px calc(var(--gutter) + 24px); }
+  pre { margin:0 0 10px; padding:16px; overflow-x:auto; background:var(--code); border-radius:6px; font:13.5px/1.6 var(--mono); tab-size:4; }
+  .body .btn { height:36px; padding:0 12px; font-size:14px; margin-right:6px; }
+  .k{color:var(--kw)} .s{color:var(--str)} .c{color:var(--com)} .n{color:var(--num)} .f{color:var(--fn)}
+  .empty { padding-top:32px; color:var(--soft); }
+  footer { padding-top:20px; padding-bottom:56px; color:var(--soft); font-size:14px; }
+  kbd { font:12px var(--mono); padding:2px 6px; border:1px solid var(--rule); border-radius:4px; }
+  [hidden] { display:none !important; }
+  #status { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); max-width:calc(100vw - 32px); width:max-content; padding:10px 18px; background:var(--ink); color:var(--paper); border-radius:6px; z-index:9; }
+  #status:empty { visibility:hidden; }
+
+  @media (max-width:640px) {
+    :root { --gutter:48px; }
+    .sheet { padding-right:14px; }
+    header, .bar, .empty, footer { padding-left:calc(var(--gutter) + 14px); }
+    header { padding-top:28px; }
+    .bar { gap:6px; }
+    .bar .btn { padding:0 10px; min-width:0; font-size:14px; }
+    .no { padding-right:10px; font-size:19px; }
+    .title { padding:12px 10px 12px 14px; }
+    .title b { font-size:16px; }
+    .exp .copy { min-width:82px; padding:0 12px; }
+    .body { margin-left:calc(var(--gutter) + 14px); }
+    pre { font-size:12.5px; padding:12px; }
+    .keys { display:none; }
+  }
+</style>
+<script>
+  // Set before first paint so dark mode does not flash white.
+  const root = document.documentElement;
+  let saved; try { saved = localStorage.theme; } catch {}
+  root.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <h1>Healthcare Data Analytics Lab</h1>
+    <p>Press Copy to get a whole experiment. Select a title to read its code first.</p>
+  </header>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Search" aria-label="Search experiments by number, title or code" autocomplete="off">
+    <button class="btn" id="all"></button>
+    <button class="btn" id="theme"></button>
+  </div>
+  <div id="list"></div>
+  <p class="empty" id="empty" hidden></p>
+  <footer>
+    <p class="keys"><kbd>/</kbd> to search, then <kbd>Enter</kbd> to copy the first result. Typing an experiment number works too.</p>
+    <p>Put each experiment's data file in the same folder as your notebook before you run it.</p>
+  </footer>
+</main>
+<div id="status" role="status"></div>
+
+<!-- Generated by build.py from exp*.ipynb. Do not edit by hand. -->
+<script type="application/json" id="data">[{"num": 1, "title": "EHR Data Preprocessing", "nb": "{\n  \"metadata\": {\n    \"kernelspec\": {\n      \"name\": \"xpython\",\n      \"display_name\": \"Python 3.13 (XPython)\",\n      \"language\": \"python\"\n    },\n    \"language_info\": {\n      \"codemirror_mode\": {\n        \"name\": \"ipython\",\n        \"version\": 3\n      },\n      \"file_extension\": \".py\",\n      \"mimetype\": \"text/x-python\",\n      \"name\": \"python\",\n      \"nbconvert_exporter\": \"python\",\n      \"pygments_lexer\": \"ipython3\",\n      \"version\": \"3.13.1\"\n    }\n  },\n  \"nbformat_minor\": 5,\n  \"nbformat\": 4,\n  \"cells\": [\n    {\n      \"id\": \"6c9e688d-3032-4b90-917b-0b5ab53670e6\",\n      \"cell_type\": \"code\",\n      \"source\": \"import pandas as pd\\nfrom sklearn.preprocessing import StandardScaler\\n\\ndf = pd.read_csv(\\\"ehr.csv\\\")\\n\\nprint(df.head())\\nprint(df.columns)\\nprint(df.isnull().sum())\\n\\n# Remove duplicates\\ndf = df.drop_duplicates()\\n\\n# Handle missing values\\nfor col in df.columns:\\n    if pd.api.types.is_numeric_dtype(df[col]):\\n        df[col] = df[col].fillna(df[col].median())\\n    else:\\n        df[col] = df[col].astype(\\\"string\\\").str.strip().str.lower()\\n        df[col] = df[col].fillna(df[col].mode()[0])\\n\\n# Outlier detection\\nQ1 = df[\\\"Age\\\"].quantile(0.25)\\nQ3 = df[\\\"Age\\\"].quantile(0.75)\\nIQR = Q3 - Q1\\n\\nlower = Q1 - 1.5 * IQR\\nupper = Q3 + 1.5 * IQR\\n\\nprint(df[(df[\\\"Age\\\"] < lower) | (df[\\\"Age\\\"] > upper)])\\n\\n# Data integration demonstration\\npatient = df[[\\\"Age\\\", \\\"Gender\\\"]]\\nmedical = df[[\\\"BMI\\\", \\\"Heart_Rate\\\"]]\\n\\nresult = pd.merge(patient, medical,\\n                  left_index=True, right_index=True)\\nprint(result.head())\\n\\n# Standardization\\nnum = [\\\"Age\\\", \\\"BMI\\\"]\\ndf[num] = StandardScaler().fit_transform(df[num])\\n\\n# Encoding\\ndf = pd.get_dummies(df, columns=[\\\"Gender\\\", \\\"Diabetic\\\"], dtype=int)\\n\\nprint(df.head())\\nprint(df.isnull().sum())\\n\\ndf.to_csv(\\\"cleaned_ehr.csv\\\", index=False)\",\n      \"metadata\": {\n        \"trusted\": true\n      },\n      \"outputs\": [],\n      \"execution_count\": null\n    }\n  ]\n}"}, {"num": 2, "title": "EHR Data Visualization", "nb": "{\n  \"metadata\": {\n    \"kernelspec\": {\n      \"name\": \"xpython\",\n      \"display_name\": \"Python 3.13 (XPython)\",\n      \"language\": \"python\"\n    },\n    \"language_info\": {\n      \"codemirror_mode\": {\n        \"name\": \"ipython\",\n        \"version\": 3\n      },\n      \"file_extension\": \".py\",\n      \"mimetype\": \"text/x-python\",\n      \"name\": \"python\",\n      \"nbconvert_exporter\": \"python\",\n      \"pygments_lexer\": \"ipython3\",\n      \"version\": \"3.13.1\"\n    }\n  },\n  \"nbformat_minor\": 5,\n  \"nbformat\": 4,\n  \"cells\": [\n    {\n      \"id\": \"3e79438b-7f38-4c05-8965-c5885a80a60c\",\n      \"cell_type\": \"code\",\n      \"source\": \"import pandas as pd\\nimport matplotlib.pyplot as plt\\nimport seaborn as sns\\n\\ndf = pd.read_csv(\\\"ehr.csv\\\")\\n\\nprint(df.head())\\nprint(df.describe())\\ndf.info()\\n\\n# Data cleaning\\ndf = df.drop_duplicates()\\n\\nfor col in df.columns:\\n    if pd.api.types.is_numeric_dtype(df[col]):\\n        df[col] = df[col].fillna(df[col].median())\\n    else:\\n        df[col] = df[col].fillna(df[col].mode()[0])\\n\\n# Histogram\\ndf.hist(figsize=(10, 8))\\nplt.show()\\n\\n# Count plot\\nsns.countplot(x=\\\"Gender\\\", data=df)\\nplt.show()\\n\\n# Heatmap\\nnum = df.select_dtypes(include=\\\"number\\\")\\nsns.heatmap(num.corr(), annot=True)\\nplt.show()\\n\\n# Boxplot\\nsns.boxplot(x=df[\\\"Age\\\"])\\nplt.show()\\n\\n# Bar chart\\ndf[\\\"Gender\\\"].value_counts().plot(kind=\\\"bar\\\")\\nplt.show()\\n\\n# Pie chart\\ndf[\\\"Diabetic\\\"].value_counts().plot(kind=\\\"pie\\\", autopct=\\\"%1.1f%%\\\")\\nplt.show()\\n\\n# Donut chart\\ndf[\\\"Diabetic\\\"].value_counts().plot(kind=\\\"pie\\\", autopct=\\\"%1.1f%%\\\",\\n                                  wedgeprops={\\\"width\\\":0.4})\\nplt.show()\\n\\n# Scatter plot\\nsns.scatterplot(data=df, x=\\\"Age\\\", y=\\\"BMI\\\")\\nplt.show()\\n\\n# Violin plot\\nsns.violinplot(data=df, x=\\\"Gender\\\", y=\\\"BMI\\\")\\nplt.show()\\n\\n# Line chart\\ndf[\\\"Last_Visit_Date\\\"] = pd.to_datetime(df[\\\"Last_Visit_Date\\\"])\\ndf[\\\"Month\\\"] = df[\\\"Last_Visit_Date\\\"].dt.month\\ndf.groupby(\\\"Month\\\").size().plot(kind=\\\"line\\\")\\nplt.show()\\n\\n# Area chart\\ndf[\\\"Age_Group\\\"] = pd.cut(df[\\\"Age\\\"], bins=[0,18,30,45,60,120])\\ndf[\\\"Age_Group\\\"].value_counts().sort_index().plot(kind=\\\"area\\\")\\nplt.show()\\n\\n# Stacked bar chart\\npd.crosstab(df[\\\"Smoker\\\"], df[\\\"Has_Disease\\\"]).plot(kind=\\\"bar\\\", stacked=True)\\nplt.show()\\n\\n# Horizontal bar chart\\ndf[\\\"Diagnosis_Code\\\"].value_counts().head(10).plot(kind=\\\"barh\\\")\\nplt.show()\\n\\n# Pair plot\\nsns.pairplot(df[[\\\"Age\\\", \\\"BMI\\\", \\\"Heart_Rate\\\"]], diag_kind=\\\"hist\\\")\\nplt.show()\",\n      \"metadata\": {\n        \"trusted\": true\n      },\n      \"outputs\": [],\n      \"execution_count\": null\n    }\n  ]\n}"}, {"num": 3, "title": "Medical Image Preprocessing", "nb": "{\n  \"metadata\": {\n    \"kernelspec\": {\n      \"name\": \"xpython\",\n      \"display_name\": \"Python 3.13 (XPython)\",\n      \"language\": \"python\"\n    },\n    \"language_info\": {\n      \"codemirror_mode\": {\n        \"name\": \"ipython\",\n        \"version\": 3\n      },\n      \"file_extension\": \".py\",\n      \"mimetype\": \"text/x-python\",\n      \"name\": \"python\",\n      \"nbconvert_exporter\": \"python\",\n      \"pygments_lexer\": \"ipython3\",\n      \"version\": \"3.13.1\"\n    }\n  },\n  \"nbformat_minor\": 5,\n  \"nbformat\": 4,\n  \"cells\": [\n    {\n      \"id\": \"a93b3642-43cd-4a90-aa03-3ae7d65ff9c6\",\n      \"cell_type\": \"code\",\n      \"source\": \"import cv2\\nimport matplotlib.pyplot as plt\\n\\n# Read image\\nimg = cv2.imread(\\\"image.png\\\")\\nimg = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)\\n\\n# Resize\\nresized = cv2.resize(img, (224, 224))\\n\\n# Grayscale\\ngray = cv2.cvtColor(resized, cv2.COLOR_RGB2GRAY)\\n\\n# Normalization\\nnormalized = gray / 255.0\\n\\n# Noise reduction\\nblur = cv2.GaussianBlur(gray, (5, 5), 0)\\n\\n# Contrast enhancement\\ncontrast = cv2.equalizeHist(blur)\\n\\n# Display images\\nimages = [img, resized, gray, normalized, blur, contrast]\\n\\ntitles = [\\\"Original\\\", \\\"Resized\\\", \\\"Grayscale\\\",\\n          \\\"Normalized\\\", \\\"Blur\\\", \\\"Contrast\\\"]\\n\\nplt.figure(figsize=(12, 8))\\n\\nfor i in range(6):\\n    plt.subplot(2, 3, i+1)\\n    plt.imshow(images[i], cmap=\\\"gray\\\")\\n    plt.title(titles[i])\\n    plt.axis(\\\"off\\\")\\n\\nplt.tight_layout()\\nplt.show()\",\n      \"metadata\": {\n        \"trusted\": true\n      },\n      \"outputs\": [],\n      \"execution_count\": null\n    }\n  ]\n}"}, {"num": 4, "title": "Medical Image Analysis", "nb": "{\n  \"metadata\": {\n    \"kernelspec\": {\n      \"name\": \"python\",\n      \"display_name\": \"Python (Pyodide)\",\n      \"language\": \"python\"\n    },\n    \"language_info\": {\n      \"codemirror_mode\": {\n        \"name\": \"python\",\n        \"version\": 3\n      },\n      \"file_extension\": \".py\",\n      \"mimetype\": \"text/x-python\",\n      \"name\": \"python\",\n      \"nbconvert_exporter\": \"python\",\n      \"pygments_lexer\": \"ipython3\",\n      \"version\": \"3.8\"\n    }\n  },\n  \"nbformat_minor\": 5,\n  \"nbformat\": 4,\n  \"cells\": [\n    {\n      \"id\": \"0bad4501-f623-483a-a245-052e5dbc717c\",\n      \"cell_type\": \"code\",\n      \"source\": \"import cv2\\nimport numpy as np\\nimport matplotlib.pyplot as plt\\n\\n# Read grayscale image\\nimg = cv2.imread(\\\"image.png\\\", 0)\\n\\n# Image properties\\nprint(\\\"Shape:\\\", img.shape)\\nprint(\\\"Total Pixels:\\\", img.size)\\nprint(\\\"Mean:\\\", np.mean(img))\\nprint(\\\"Median:\\\", np.median(img))\\nprint(\\\"Minimum:\\\", np.min(img))\\nprint(\\\"Maximum:\\\", np.max(img))\\nprint(\\\"Standard Deviation:\\\", np.std(img))\\n\\n# Display image\\nplt.imshow(img, cmap=\\\"gray\\\")\\nplt.title(\\\"Original Image\\\")\\nplt.show()\\n\\n# Intensity histogram\\nplt.hist(img.ravel(), bins=256)\\nplt.title(\\\"Pixel Intensity Histogram\\\")\\nplt.xlabel(\\\"Intensity\\\")\\nplt.ylabel(\\\"Frequency\\\")\\nplt.show()\\n\\n# Edge detection\\nedges = cv2.Canny(img, 100, 200)\\n\\nplt.imshow(edges, cmap=\\\"gray\\\")\\nplt.title(\\\"Edge Detection\\\")\\nplt.show()\\n\\n# Intensity heatmap\\nplt.imshow(img, cmap=\\\"hot\\\")\\nplt.colorbar()\\nplt.title(\\\"Intensity Heatmap\\\")\\nplt.show()\",\n      \"metadata\": {\n        \"trusted\": true\n      },\n      \"outputs\": [],\n      \"execution_count\": null\n    }\n  ]\n}"}, {"num": 5, "title": "Clinical Named Entity Recognition", "nb": "{\n  \"metadata\": {\n    \"kernelspec\": {\n      \"name\": \"python\",\n      \"display_name\": \"Python (Pyodide)\",\n      \"language\": \"python\"\n    },\n    \"language_info\": {\n      \"codemirror_mode\": {\n        \"name\": \"python\",\n        \"version\": 3\n      },\n      \"file_extension\": \".py\",\n      \"mimetype\": \"text/x-python\",\n      \"name\": \"python\",\n      \"nbconvert_exporter\": \"python\",\n      \"pygments_lexer\": \"ipython3\",\n      \"version\": \"3.8\"\n    }\n  },\n  \"nbformat_minor\": 5,\n  \"nbformat\": 4,\n  \"cells\": [\n    {\n      \"id\": \"ac1284b7-f9dc-446e-9676-29f0ca33f97a\",\n      \"cell_type\": \"code\",\n      \"source\": \"import pandas as pd\\nimport spacy\\n\\ndf = pd.read_csv(\\\"clinical.csv\\\")\\n\\nnlp = spacy.blank(\\\"en\\\")\\n\\nruler = nlp.add_pipe(\\\"entity_ruler\\\")\\n\\npatterns = [\\n    {\\\"label\\\": \\\"DISEASE\\\", \\\"pattern\\\": \\\"diabetes\\\"},\\n    {\\\"label\\\": \\\"DISEASE\\\", \\\"pattern\\\": \\\"hypertension\\\"},\\n    {\\\"label\\\": \\\"SYMPTOM\\\", \\\"pattern\\\": \\\"fever\\\"},\\n    {\\\"label\\\": \\\"SYMPTOM\\\", \\\"pattern\\\": \\\"cough\\\"},\\n    {\\\"label\\\": \\\"SYMPTOM\\\", \\\"pattern\\\": \\\"headache\\\"},\\n    {\\\"label\\\": \\\"MEDICATION\\\", \\\"pattern\\\": \\\"aspirin\\\"},\\n    {\\\"label\\\": \\\"MEDICATION\\\", \\\"pattern\\\": \\\"metformin\\\"}\\n]\\n\\nruler.add_patterns(patterns)\\n\\nfor text in df[\\\"Clinical_Notes\\\"].dropna():\\n    doc = nlp(str(text).lower())\\n\\n    print(\\\"Text:\\\", text)\\n\\n    for ent in doc.ents:\\n        print(ent.text, ent.label_)\",\n      \"metadata\": {\n        \"trusted\": true\n      },\n      \"outputs\": [],\n      \"execution_count\": null\n    }\n  ]\n}"}, {"num": 6, "title": "Sentiment Analysis of Clinical Notes", "nb": "{\n  \"metadata\": {\n    \"kernelspec\": {\n      \"name\": \"python\",\n      \"display_name\": \"Python (Pyodide)\",\n      \"language\": \"python\"\n    },\n    \"language_info\": {\n      \"codemirror_mode\": {\n        \"name\": \"python\",\n        \"version\": 3\n      },\n      \"file_extension\": \".py\",\n      \"mimetype\": \"text/x-python\",\n      \"name\": \"python\",\n      \"nbconvert_exporter\": \"python\",\n      \"pygments_lexer\": \"ipython3\",\n      \"version\": \"3.8\"\n    }\n  },\n  \"nbformat_minor\": 5,\n  \"nbformat\": 4,\n  \"cells\": [\n    {\n      \"id\": \"ce226d0f-ca90-49b3-9ac8-4da6bb3b9f3a\",\n      \"cell_type\": \"code\",\n      \"source\": \"import pandas as pd\\nimport matplotlib.pyplot as plt\\nfrom textblob import TextBlob\\n\\ndf = pd.read_csv(\\\"clinical.csv\\\")\\n\\ndf = df.dropna(subset=[\\\"Clinical_Notes\\\"])\\n\\n# Calculate sentiment\\ndef sentiment(text):\\n    score = TextBlob(str(text)).sentiment.polarity\\n\\n    if score > 0:\\n        return \\\"Positive\\\"\\n    elif score < 0:\\n        return \\\"Negative\\\"\\n    else:\\n        return \\\"Neutral\\\"\\n\\ndf[\\\"Sentiment\\\"] = df[\\\"Clinical_Notes\\\"].apply(sentiment)\\n\\nprint(df)\\nprint(df[\\\"Sentiment\\\"].value_counts())\\n\\n# Visualization\\ndf[\\\"Sentiment\\\"].value_counts().plot(kind=\\\"bar\\\")\\nplt.title(\\\"Sentiment Analysis\\\")\\nplt.show()\",\n      \"metadata\": {\n        \"trusted\": true\n      },\n      \"outputs\": [],\n      \"execution_count\": null\n    }\n  ]\n}"}, {"num": 8, "title": "Disease Prediction with Random Forest", "nb": "{\n  \"metadata\": {\n    \"kernelspec\": {\n      \"name\": \"python\",\n      \"display_name\": \"Python (Pyodide)\",\n      \"language\": \"python\"\n    },\n    \"language_info\": {\n      \"codemirror_mode\": {\n        \"name\": \"python\",\n        \"version\": 3\n      },\n      \"file_extension\": \".py\",\n      \"mimetype\": \"text/x-python\",\n      \"name\": \"python\",\n      \"nbconvert_exporter\": \"python\",\n      \"pygments_lexer\": \"ipython3\",\n      \"version\": \"3.8\"\n    }\n  },\n  \"nbformat_minor\": 5,\n  \"nbformat\": 4,\n  \"cells\": [\n    {\n      \"id\": \"358bab5e-a404-4b99-9990-e06b478ecad2\",\n      \"cell_type\": \"code\",\n      \"source\": \"import pandas as pd\\nimport matplotlib.pyplot as plt\\nimport seaborn as sns\\n\\nfrom sklearn.model_selection import train_test_split\\nfrom sklearn.ensemble import RandomForestClassifier\\nfrom sklearn.metrics import accuracy_score, confusion_matrix, classification_report\\n\\n# Read dataset\\ndf = pd.read_csv(\\\"diabetes.csv\\\")\\n\\n# Data cleaning\\ndf = df.dropna()\\ndf = df.drop_duplicates()\\n\\n# Input and output\\nX = df.drop(\\\"Outcome\\\", axis=1)\\ny = df[\\\"Outcome\\\"]\\n\\n# Split dataset\\nX_train, X_test, y_train, y_test = train_test_split(\\n    X, y, test_size=0.2, random_state=42\\n)\\n\\n# Create and train model\\nmodel = RandomForestClassifier(random_state=42)\\n\\nmodel.fit(X_train, y_train)\\n\\n# Prediction\\ny_pred = model.predict(X_test)\\n\\n# Evaluation\\nprint(\\\"Accuracy:\\\", accuracy_score(y_test, y_pred))\\nprint(confusion_matrix(y_test, y_pred))\\nprint(classification_report(y_test, y_pred))\\n\\n# Confusion matrix visualization\\nsns.heatmap(confusion_matrix(y_test, y_pred), annot=True, fmt=\\\"d\\\")\\nplt.show()\\n\\n# Predict new patient\\nvalues = []\\n\\nfor col in X.columns:\\n    values.append(float(input(f\\\"Enter {col}: \\\")))\\n\\npatient = pd.DataFrame([values], columns=X.columns)\\n\\nprediction = model.predict(patient)\\n\\nif prediction[0] == 1:\\n    print(\\\"Disease Risk Detected\\\")\\nelse:\\n    print(\\\"No Disease Risk Detected\\\")\",\n      \"metadata\": {\n        \"trusted\": true\n      },\n      \"outputs\": [],\n      \"execution_count\": null\n    }\n  ]\n}"}, {"num": 10, "title": "Disease Outbreak Detection from Social Media", "nb": "{\n  \"metadata\": {\n    \"kernelspec\": {\n      \"name\": \"python\",\n      \"display_name\": \"Python (Pyodide)\",\n      \"language\": \"python\"\n    },\n    \"language_info\": {\n      \"codemirror_mode\": {\n        \"name\": \"python\",\n        \"version\": 3\n      },\n      \"file_extension\": \".py\",\n      \"mimetype\": \"text/x-python\",\n      \"name\": \"python\",\n      \"nbconvert_exporter\": \"python\",\n      \"pygments_lexer\": \"ipython3\",\n      \"version\": \"3.8\"\n    }\n  },\n  \"nbformat_minor\": 5,\n  \"nbformat\": 4,\n  \"cells\": [\n    {\n      \"id\": \"11aaf89e-0492-4538-b1e6-d9f14e43224e\",\n      \"cell_type\": \"code\",\n      \"source\": \"import pandas as pd\\nimport matplotlib.pyplot as plt\\n\\ndf = pd.read_csv(\\\"social_media.csv\\\")\\n\\n# Data cleaning\\ndf = df.dropna()\\ndf = df.drop_duplicates()\\n\\n# Convert date and text\\ndf[\\\"Date\\\"] = pd.to_datetime(df[\\\"Date\\\"]).dt.normalize()\\ndf[\\\"Text\\\"] = df[\\\"Text\\\"].str.lower()\\n\\n# Disease keywords\\nkeywords = \\\"fever|cough|flu|dengue|malaria|covid\\\"\\n\\n# Identify disease-related posts\\ndf[\\\"Disease_Post\\\"] = df[\\\"Text\\\"].str.contains(keywords).astype(int)\\n\\n# Count daily posts\\ndaily = df.groupby(\\\"Date\\\")[\\\"Disease_Post\\\"].sum()\\n\\n# Moving average\\naverage = daily.shift(1).rolling(3).mean()\\n\\n# Outbreak detection\\noutbreak = daily > 1.5 * average\\n\\nprint(\\\"Daily Disease Posts:\\\")\\nprint(daily)\\n\\nprint(\\\"Possible Outbreak Dates:\\\")\\nprint(daily[outbreak])\\n\\n# Visualization\\ndaily.plot(marker=\\\"o\\\", label=\\\"Disease Posts\\\")\\n(1.5 * average).plot(label=\\\"Outbreak Threshold\\\")\\n\\nplt.title(\\\"Disease Outbreak Analysis\\\")\\nplt.legend()\\nplt.show()\",\n      \"metadata\": {\n        \"trusted\": true\n      },\n      \"outputs\": [],\n      \"execution_count\": null\n    }\n  ]\n}"}, {"num": 12, "title": "Healthcare Data Dashboard", "nb": "{\n  \"metadata\": {\n    \"kernelspec\": {\n      \"name\": \"python\",\n      \"display_name\": \"Python (Pyodide)\",\n      \"language\": \"python\"\n    },\n    \"language_info\": {\n      \"codemirror_mode\": {\n        \"name\": \"python\",\n        \"version\": 3\n      },\n      \"file_extension\": \".py\",\n      \"mimetype\": \"text/x-python\",\n      \"name\": \"python\",\n      \"nbconvert_exporter\": \"python\",\n      \"pygments_lexer\": \"ipython3\",\n      \"version\": \"3.8\"\n    }\n  },\n  \"nbformat_minor\": 5,\n  \"nbformat\": 4,\n  \"cells\": [\n    {\n      \"id\": \"1210e19c-32d9-451a-ae7a-15bf6cf455fa\",\n      \"cell_type\": \"code\",\n      \"source\": \"import pandas as pd\\nimport matplotlib.pyplot as plt\\nimport seaborn as sns\\n\\ndf = pd.read_csv(\\\"ehr.csv\\\")\\n\\ndf = df.dropna()\\ndf = df.drop_duplicates()\\n\\nprint(df.head())\\nprint(df.describe())\\n\\nplt.figure(figsize=(15, 10))\\n\\n# Histogram\\nplt.subplot(2, 3, 1)\\nplt.hist(df[\\\"Age\\\"])\\nplt.title(\\\"Age Distribution\\\")\\n\\n# Bar chart\\nplt.subplot(2, 3, 2)\\ndf[\\\"Has_Disease\\\"].value_counts().plot(kind=\\\"bar\\\")\\nplt.title(\\\"Disease Count\\\")\\n\\n# Pie chart\\nplt.subplot(2, 3, 3)\\ndf[\\\"Gender\\\"].value_counts().plot(kind=\\\"pie\\\", autopct=\\\"%1.1f%%\\\")\\nplt.title(\\\"Gender Distribution\\\")\\n\\n# Scatter plot\\nplt.subplot(2, 3, 4)\\nsns.scatterplot(data=df, x=\\\"Age\\\", y=\\\"BMI\\\", hue=\\\"Has_Disease\\\")\\n\\n# Boxplot\\nplt.subplot(2, 3, 5)\\nsns.boxplot(data=df, x=\\\"Has_Disease\\\", y=\\\"BMI\\\")\\n\\n# Heatmap\\nplt.subplot(2, 3, 6)\\nsns.heatmap(df.select_dtypes(include=\\\"number\\\").corr(), annot=True)\\n\\nplt.tight_layout()\\nplt.show()\",\n      \"metadata\": {\n        \"trusted\": true\n      },\n      \"outputs\": [],\n      \"execution_count\": null\n    }\n  ]\n}"}]</script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const exps = JSON.parse($('data').textContent).map(e => {
+  const code = JSON.parse(e.nb).cells.filter(c => c.cell_type === 'code')
+    .map(c => [].concat(c.source).join('')).join('\n\n');
+  const files = [...new Set([...code.matchAll(/(?:read_csv|imread)\(["']([^"']+)/g)].map(m => m[1]))];
+  return { ...e, code, needs: files.length ? 'Needs ' + files.join(', ') : 'No data file needed' };
+});
+
+const KW = new Set('import from as def return for in if else elif while break continue and or not is True False None lambda with pass class try except'.split(' '));
+function highlight(code) {
+  const re = /(#.*)|([rfb]?"(?:\\.|[^"\\\n])*"|[rfb]?'(?:\\.|[^'\\\n])*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g;
+  let out = '', last = 0;
+  for (const m of code.matchAll(re)) {
+    const end = m.index + m[0].length;
+    const cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'n' : KW.has(m[0]) ? 'k' : code[end] === '(' ? 'f' : '';
+    out += esc(code.slice(last, m.index)) + (cls ? `<span class="${cls}">${esc(m[0])}</span>` : esc(m[0]));
+    last = end;
+  }
+  return out + esc(code.slice(last));
+}
+
+let timer;
+function say(msg) {
+  $('status').textContent = msg;
+  clearTimeout(timer); timer = setTimeout(() => $('status').textContent = '', 2500);
+}
+
+async function copy(text, btn, msg) {
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    // Older browsers and plain http pages have no clipboard API.
+    const back = document.activeElement, ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(ta); ta.select();
+    ok = document.execCommand('copy');
+    ta.remove(); back?.focus({ preventScroll: true });
+  }
+  if (!ok) return say('Your browser blocked copying. Open the experiment and download it instead.');
+  btn.dataset.label ||= btn.textContent;
+  btn.textContent = 'Copied'; btn.classList.add('done');
+  clearTimeout(btn.timer);
+  btn.timer = setTimeout(() => { btn.textContent = btn.dataset.label; btn.classList.remove('done'); }, 1600);
+  say(msg);
+}
+
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+for (const e of exps) {
+  const el = e.el = document.createElement('article');
+  el.className = 'exp';
+  el.innerHTML = `<div class="head">
+      <span class="no" aria-hidden="true">${e.num}</span>
+      <button class="title" aria-expanded="false" aria-controls="code${e.num}"><b>${esc(e.title)}</b><small></small></button>
+      <button class="btn copy" aria-label="Copy experiment ${e.num}, ${esc(e.title)}">Copy</button>
+    </div>
+    <div class="body" id="code${e.num}" hidden>
+      <pre tabindex="0" aria-label="Code for experiment ${e.num}"><code>${highlight(e.code)}</code></pre>
+      <button class="btn">Download .ipynb</button><button class="btn">Download .py</button>
+    </div>`;
+  const title = el.querySelector('.title'), body = el.querySelector('.body');
+  const [nb, py] = body.querySelectorAll('.btn');
+  e.note = el.querySelector('small');
+  e.copy = () => copy(e.code, el.querySelector('.copy'), `Experiment ${e.num} copied`);
+  el.querySelector('.copy').onclick = e.copy;
+  title.onclick = () => {
+    body.hidden = !body.hidden;
+    el.classList.toggle('open', !body.hidden);
+    title.setAttribute('aria-expanded', !body.hidden);
+  };
+  nb.onclick = () => download(`exp${e.num}.ipynb`, e.nb);
+  py.onclick = () => download(`exp${e.num}.py`, e.code + '\n');
+  $('list').append(el);
+}
+
+let shown = exps;
+function search() {
+  const q = $('q').value.trim().toLowerCase();
+  // A number means an experiment number, unless no experiment starts with it.
+  const byNum = /^\d+$/.test(q) ? exps.filter(e => String(e.num).startsWith(q)) : [];
+  shown = byNum.length ? byNum : exps.filter(e => (e.title + '\n' + e.code).toLowerCase().includes(q));
+  for (const e of exps) {
+    e.el.hidden = !shown.includes(e);
+    const line = q && !byNum.length && !e.title.toLowerCase().includes(q)
+      && e.code.split('\n').find(l => l.toLowerCase().includes(q));
+    e.note.innerHTML = line ? `<mark>${esc(line.trim())}</mark>` : esc(e.needs);
+  }
+  $('empty').hidden = shown.length > 0;
+  $('empty').textContent = `No experiment matches “${$('q').value.trim()}”. Try a library name such as seaborn.`;
+}
+$('q').oninput = () => {
+  search();
+  // Keep the first result in view when searching from further down the page.
+  scrollTo(0, Math.min(scrollY, document.querySelector('header').offsetHeight));
+};
+$('q').onkeydown = ev => { if (ev.key === 'Enter' && shown.length) shown[0].copy(); };
+addEventListener('keydown', ev => {
+  if (ev.key === '/' && document.activeElement !== $('q')) { ev.preventDefault(); $('q').focus(); $('q').select(); }
+});
+
+$('all').textContent = `Copy all ${exps.length}`;
+$('all').onclick = () => copy(
+  exps.map(e => `# ===== Experiment ${e.num}: ${e.title} =====\n${e.code}`).join('\n\n\n') + '\n',
+  $('all'), `All ${exps.length} experiments copied`);
+
+const label = () => $('theme').textContent = root.dataset.theme === 'dark' ? 'Light' : 'Dark';
+$('theme').onclick = () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.theme = root.dataset.theme; } catch {}
+  label();
+};
+label(); search();
+</script>
+</body>
+</html>
